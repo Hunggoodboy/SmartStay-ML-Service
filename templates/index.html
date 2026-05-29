@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Test AI SmartStay</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 50px; text-align: center; }
+        .container { border: 2px dashed #ccc; padding: 30px; display: inline-block; border-radius: 10px; max-width: 800px; }
+
+        /* CSS mới để xếp các ảnh xem trước nằm cạnh nhau đẹp mắt */
+        #previewContainer { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-top: 20px; }
+        .preview-img { max-width: 150px; max-height: 150px; border-radius: 5px; border: 1px solid #ddd; object-fit: cover; }
+
+        h3 { color: #28a745; white-space: pre-line; /* Cho phép xuống dòng trong thẻ h3 */ }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Thử nghiệm AI Nhận diện Nội thất (Chế độ Nhiều Ảnh)</h2>
+
+        <input type="file" id="imageInput" accept="image/*" multiple onchange="previewImages()"><br><br>
+
+        <div id="previewContainer"></div><br>
+
+        <button onclick="uploadImages()" style="padding: 10px 20px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 5px;">Phân tích tất cả ảnh</button>
+
+        <h3 id="result"></h3>
+    </div>
+
+    <script>
+        // Hàm hiển thị TẤT CẢ ảnh ra màn hình trước khi gửi
+        function previewImages() {
+            const fileInput = document.getElementById('imageInput');
+            const previewContainer = document.getElementById('previewContainer');
+
+            // Xóa trắng vùng xem trước mỗi lần chọn ảnh mới
+            previewContainer.innerHTML = "";
+
+            if (fileInput.files.length > 0) {
+                // Lặp qua từng file người dùng chọn và tạo thẻ <img> cho nó
+                for (let i = 0; i < fileInput.files.length; i++) {
+                    const img = document.createElement("img");
+                    img.src = URL.createObjectURL(fileInput.files[i]);
+                    img.className = "preview-img";
+                    previewContainer.appendChild(img);
+                }
+            }
+        }
+
+        // Hàm ngầm gọi API /predict
+        function uploadImages() {
+            const fileInput = document.getElementById('imageInput');
+            const fileCount = fileInput.files.length;
+
+            if (fileCount === 0) {
+                alert("Vui lòng chọn ít nhất 1 ảnh phòng trọ!");
+                return;
+            }
+
+            const formData = new FormData();
+
+            // LẶP QUAN TRỌNG: Nhét tất cả ảnh vào chung một chìa khóa tên là "file"
+            for (let i = 0; i < fileCount; i++) {
+                formData.append("file", fileInput.files[i]);
+            }
+
+            document.getElementById('result').style.color = "blue";
+            document.getElementById('result').innerText = `AI đang cật lực quét ${fileCount} bức ảnh...`;
+
+            // Gọi API Flask
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('result').style.color = "green";
+                    // In ra số lượng ảnh đã xử lý (nếu backend có gửi) và danh sách đồ vật
+                    let successText = `Đã xử lý xong ${data.total_images_processed || fileCount} ảnh!\n`;
+                    successText += "Tổng hợp đồ vật tìm thấy: " + data.detected_amenities.join(", ");
+                    document.getElementById('result').innerText = successText;
+                } else {
+                    document.getElementById('result').style.color = "red";
+                    document.getElementById('result').innerText = "Lỗi: " + data.error;
+                }
+            })
+            .catch(error => {
+                document.getElementById('result').style.color = "red";
+                document.getElementById('result').innerText = "Lỗi kết nối đến server!";
+            });
+        }
+    </script>
+</body>
+</html>

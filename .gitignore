@@ -1,0 +1,25 @@
+# Môi trường ảo (Tuyệt đối không push cái này lên)
+.venv/
+venv/
+ENV/
+env/
+
+# Thư mục cache của Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Thư mục cấu hình của IDE (Visual Studio Code, PyCharm,...)
+.vscode/
+.idea/
+
+# Các file hệ điều hành sinh ra
+.DS_Store
+Thumbs.db
+
+# Dữ liệu huấn luyện (Quá nặng, không push lên Git)
+*.csv
+*.xlsx
+*.db
+
+collectData.py
